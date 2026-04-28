@@ -355,7 +355,7 @@
       { id: "plate", name: "Plate", type: "technique", tags: ["fancy"], text: "x1.5. Adds fancy." },
       { id: "sous_vide", name: "Sous Vide", type: "technique", tags: ["precise"], text: "x2 if 2+ ingredients." },
       { id: "chop", name: "Chop", type: "technique", tags: ["prepared"], text: "+5 per ingredient." },
-      { id: "season", name: "Season", type: "technique", tags: ["seasoned"], text: "+1 base to each ingredient." },
+      { id: "season", name: "Season", type: "technique", tags: ["seasoned"], text: "+2 flat score per ingredient. Adds seasoned." },
       { id: "whip", name: "Whip", type: "technique", tags: ["airy"], text: "x1.5 if sweet is present." },
 
       { id: "truffle_oil", name: "Truffle Oil", type: "modifier", tags: ["luxury"], text: "x2 if fancy. Otherwise x0.8." },
@@ -726,11 +726,15 @@
       }
       if (includeNotes) notes.push(`Ingredient base score: ${base}`);
 
+      const prepBonus = ingredients.length * 5;
+      flatBonus += prepBonus;
+      if (includeNotes) notes.push(`Basic Prep: +${prepBonus} flat score for preparing ${ingredients.length} ingredient(s).`);
+
       if (techniques.some(card => card.id === "season")) {
-        const bonus = ingredients.length;
-        base += bonus;
+        const bonus = ingredients.length * 2;
+        flatBonus += bonus;
         tags.push("seasoned");
-        if (includeNotes) notes.push(`Season: +${bonus} base score and adds seasoned tag.`);
+        if (includeNotes) notes.push(`Season: +${bonus} flat score and adds seasoned tag.`);
       }
 
       for (const technique of techniques) {
@@ -758,7 +762,7 @@
         if (technique.id === "chop") {
           const bonus = ingredients.length * 5;
           flatBonus += bonus;
-          if (includeNotes) notes.push(`Chop: +${bonus} flat score.`);
+          if (includeNotes) notes.push(`Chop: +${bonus} flat score (+5 per ingredient).`);
         }
         if (technique.id === "whip") {
           if (tags.includes("sweet")) {
@@ -766,12 +770,6 @@
             if (includeNotes) notes.push("Whip with sweet: x1.5");
           } else if (includeNotes) notes.push("Whip: no sweet element, no multiplier.");
         }
-      }
-
-      if (techniques.length === 0) {
-        const prepBonus = ingredients.length * 5;
-        flatBonus += prepBonus;
-        if (includeNotes) notes.push(`Basic Prep: no technique played, +${prepBonus} flat score.`);
       }
 
       if (modifiers.some(card => card.id === "street_style")) {
@@ -1007,3 +1005,4 @@
   </script>
 </body>
 </html>
+
