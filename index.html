@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Critic Run - Prototype</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #1f1b18;
+      color: #fff7e8;
+    }
+
+    .app {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    h1, h2, h3 { margin: 0 0 12px; }
+
+    .small {
+      font-size: 14px;
+      color: #d7c8b3;
+      line-height: 1.35;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      background: #2d2722;
+      border: 1px solid #514539;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+
+    .critic-name {
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffd27a;
+    }
+
+    .score {
+      font-size: 42px;
+      font-weight: 900;
+      color: #96f0a1;
+    }
+
+    .target {
+      font-size: 22px;
+      color: #ffb36b;
+      font-weight: 800;
+    }
+
+    .course-pill {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #514539;
+      color: #ffd27a;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .wide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-height: 190px;
+      align-items: flex-start;
+    }
+
+    .card {
+      width: 145px;
+      min-height: 178px;
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      border: 2px solid rgba(255,255,255,0.15);
+      background: #40352c;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      user-select: none;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: #ffd27a;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    }
+
+    .card.ingredient { background: linear-gradient(160deg, #493626, #66472e); }
+    .card.technique { background: linear-gradient(160deg, #26384d, #345b7a); }
+    .card.modifier { background: linear-gradient(160deg, #40264d, #6b3f80); }
+    .card.held { border-color: #96f0a1; }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .card-type {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.75;
+      margin-bottom: 8px;
+    }
+
+    .card-text {
+      font-size: 13px;
+      color: #f2dfc7;
+      line-height: 1.3;
+    }
+
+    .tags {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag {
+      font-size: 11px;
+      background: rgba(255,255,255,0.13);
+      padding: 3px 6px;
+      border-radius: 999px;
+    }
+
+    .card-actions {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tiny-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 8px;
+      background: rgba(255,255,255,0.16);
+      color: #fff7e8;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .tiny-btn:hover { background: rgba(255,255,255,0.24); }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      background: #ffd27a;
+      color: #261d14;
+      font-weight: 900;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 8px;
+    }
+
+    button:hover { filter: brightness(1.08); }
+    button.secondary { background: #514539; color: #fff7e8; }
+    button.danger { background: #ff7777; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .log {
+      min-height: 140px;
+      max-height: 250px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #e4d4c1;
+    }
+
+    .reward-screen, .game-over {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .reward-screen {
+      border: 2px solid #ffd27a;
+      background: #312820;
+    }
+
+    .game-over {
+      border: 2px solid #ff7777;
+      background: #3a2020;
+    }
+
+    .reward-screen.active, .game-over.active { display: block; }
+
+    .meal-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .course-box {
+      background: #211c18;
+      border: 1px solid #514539;
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 70px;
+    }
+
+    .course-box.active { border-color: #ffd27a; }
+    .course-box.done { border-color: #96f0a1; }
+
+    @media (max-width: 950px) {
+      .top-bar, .main-grid { grid-template-columns: 1fr; }
+      .card { width: 135px; }
+      .meal-track { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🍳 Critic Run - Food Deckbuilder Prototype</h1>
+    <p class="small">Serve a 3-course meal to impress each critic. Draw 7 cards, play up to 4 per course, and hold up to 3 cards on your Hold Shelf to plan future courses.</p>
+
+    <div class="top-bar">
+      <div class="panel">
+        <div class="small">Current Critic</div>
+        <div id="criticName" class="critic-name"></div>
+        <div id="criticDescription" class="small"></div>
+        <div id="courseName" class="course-pill"></div>
+      </div>
+
+      <div class="panel">
+        <div class="small">Meal Score</div>
+        <div id="score" class="score">0</div>
+        <div>Target: <span id="target" class="target">0</span></div>
+        <div class="small">Current course preview: <strong id="previewScore">0</strong></div>
+        <div class="small">Course hint: <strong id="courseHint">-</strong></div>
+      </div>
+
+      <div class="panel">
+        <div class="small">Run Info</div>
+        <div>Level: <strong id="level">1</strong></div>
+        <div>Course: <strong id="courseIndex">1</strong>/3</div>
+        <div>Deck: <strong id="deckCount">0</strong></div>
+        <div>Discard: <strong id="discardCount">0</strong></div>
+        <div>Played: <strong id="playedCount">0</strong>/4</div>
+        <div>Held: <strong id="holdCount">0</strong>/3</div>
+        <div>Start Overs: <strong id="mulliganCount">0</strong></div>
+        <div>Reworks: <strong id="rerollCount">0</strong></div>
+        <div>Pantry Pulls: <strong id="bonusDrawCount">0</strong></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px;">
+      <h3>Meal Progress</h3>
+      <div id="mealTrack" class="meal-track"></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <h2>Your Hand</h2>
+        <p class="small">Use <strong>Play</strong> for this course or <strong>Hold</strong> to save a card for the next course.</p>
+        <div id="hand" class="card-row"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Current Course</h2>
+        <p class="small">Cards here will be served when you click Serve Course.</p>
+        <div id="dish" class="card-row"></div>
+      </div>
+    </div>
+
+    <div class="wide-grid">
+      <div class="panel">
+        <h2>Hold Shelf</h2>
+        <p class="small">Held cards carry into the next course. Great for saving sweets for dessert or meat for the main.</p>
+        <div id="hold" class="card-row"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <button id="scoreButton">Serve Course</button>
+      <button id="mulliganButton" class="secondary">Start Over</button>
+      <button id="rerollButton" class="secondary">Rework Ingredients</button>
+      <button id="bonusDrawButton" class="secondary">Pantry Pull</button>
+      <button id="newRunButton" class="danger">New Run</button>
+      <p class="small"><strong>Start Over:</strong> discard your hand and redraw. <strong>Rework Ingredients:</strong> replace up to 2 cards from your course. <strong>Pantry Pull:</strong> draw 2 extra cards.</p>
+      <h3 style="margin-top: 16px;">Scoring Log</h3>
+      <div id="log" class="log"></div>
+    </div>
+
+    <div id="rewardScreen" class="panel reward-screen">
+      <h2>Choose a Reward Card</h2>
+      <p class="small">Pick one card to add to your deck, then continue to the next critic.</p>
+      <div id="rewards" class="card-row"></div>
+    </div>
+
+    <div id="gameOver" class="panel game-over">
+      <h2>Service Failed 💀</h2>
+      <p id="gameOverText"></p>
+      <button onclick="startNewRun()">Try Again</button>
+    </div>
+  </div>
+
+  <script>
+    const COURSES = ["Appetizer", "Main", "Dessert"];
+    const MAX_CARDS_PER_COURSE = 4;
+    const HAND_SIZE = 7;
+    const HOLD_LIMIT = 3;
+
+    const CARD_POOL = [
+      { id: "chicken", name: "Chicken", type: "ingredient", baseScore: 8, tags: ["savory", "meat"], text: "+8. Savory. Meat." },
+      { id: "beef", name: "Beef", type: "ingredient", baseScore: 10, tags: ["savory", "meat"], text: "+10. Savory. Meat." },
+      { id: "fish", name: "Fish", type: "ingredient", baseScore: 9, tags: ["savory", "light"], text: "+9. Savory. Light." },
+      { id: "garlic", name: "Garlic", type: "ingredient", baseScore: 4, tags: ["savory", "aromatic"], text: "+4. Savory. Aromatic." },
+      { id: "onion", name: "Onion", type: "ingredient", baseScore: 4, tags: ["savory"], text: "+4. Savory." },
+      { id: "butter", name: "Butter", type: "ingredient", baseScore: 6, tags: ["savory", "rich"], text: "+6. Savory. Rich." },
+      { id: "tomato", name: "Tomato", type: "ingredient", baseScore: 5, tags: ["fresh", "acidic"], text: "+5. Fresh. Acidic." },
+      { id: "lettuce", name: "Lettuce", type: "ingredient", baseScore: 3, tags: ["fresh", "light"], text: "+3. Fresh. Light." },
+      { id: "chili", name: "Chili", type: "ingredient", baseScore: 5, tags: ["spicy"], text: "+5. Spicy." },
+      { id: "cheese", name: "Cheese", type: "ingredient", baseScore: 7, tags: ["rich", "comfort"], text: "+7. Rich. Comfort." },
+      { id: "chocolate", name: "Chocolate", type: "ingredient", baseScore: 6, tags: ["sweet"], text: "+6. Sweet." },
+      { id: "sugar", name: "Sugar", type: "ingredient", baseScore: 4, tags: ["sweet"], text: "+4. Sweet." },
+      { id: "berries", name: "Berries", type: "ingredient", baseScore: 6, tags: ["sweet", "fresh"], text: "+6. Sweet. Fresh." },
+      { id: "cream", name: "Cream", type: "ingredient", baseScore: 6, tags: ["sweet", "rich"], text: "+6. Sweet. Rich." },
+      { id: "herbs", name: "Fresh Herbs", type: "ingredient", baseScore: 5, tags: ["fresh", "aromatic"], text: "+5. Fresh. Aromatic." },
+      { id: "lemon", name: "Lemon", type: "ingredient", baseScore: 5, tags: ["fresh", "acidic"], text: "+5. Fresh. Acidic." },
+
+      { id: "grill", name: "Grill", type: "technique", tags: ["grilled"], text: "x1.3 if meat is present." },
+      { id: "fry", name: "Fry", type: "technique", tags: ["fried"], text: "+10 flat score." },
+      { id: "plate", name: "Plate", type: "technique", tags: ["fancy"], text: "x1.5. Adds fancy." },
+      { id: "sous_vide", name: "Sous Vide", type: "technique", tags: ["precise"], text: "x2 if 2+ ingredients." },
+      { id: "chop", name: "Chop", type: "technique", tags: ["prepared"], text: "+5 per ingredient." },
+      { id: "season", name: "Season", type: "technique", tags: ["seasoned"], text: "+1 base to each ingredient." },
+      { id: "whip", name: "Whip", type: "technique", tags: ["airy"], text: "x1.5 if sweet is present." },
+
+      { id: "truffle_oil", name: "Truffle Oil", type: "modifier", tags: ["luxury"], text: "x2 if fancy. Otherwise x0.8." },
+      { id: "street_style", name: "Street Style", type: "modifier", tags: ["comfort"], text: "x1.5 if fried/comfort. Removes fancy." }
+    ];
+
+    const CRITICS = [
+      {
+        id: "big_mike",
+        name: "Big Mike - Diner Critic",
+        stage: "Diner",
+        target: 160,
+        description: "Likes meat, fried food, and comfort. Dislikes overly fancy plating.",
+        modifier(result) {
+          let multiplier = 1;
+          const notes = [];
+          if (result.tags.includes("meat")) { multiplier *= 1.3; notes.push("Big Mike likes meat: x1.3"); }
+          if (result.tags.includes("fried")) { multiplier *= 1.25; notes.push("Big Mike likes fried food: x1.25"); }
+          if (result.tags.includes("comfort")) { multiplier *= 1.15; notes.push("Big Mike likes comfort food: x1.15"); }
+          if (result.tags.includes("fancy")) { multiplier *= 0.9; notes.push("Big Mike dislikes fancy plating: x0.9"); }
+          return { multiplier, notes };
+        }
+      },
+      {
+        id: "linda",
+        name: "Linda - Pub Regular",
+        stage: "Pub",
+        target: 225,
+        description: "Likes fried, rich, filling dishes. Rewards bigger plates.",
+        modifier(result) {
+          let multiplier = 1;
+          const notes = [];
+          if (result.tags.includes("fried")) { multiplier *= 1.25; notes.push("Linda likes fried food: x1.25"); }
+          if (result.tags.includes("rich")) { multiplier *= 1.2; notes.push("Linda likes rich food: x1.2"); }
+          if (result.ingredients.length >= 3) { multiplier *= 1.15; notes.push("Linda likes a full plate: x1.15"); }
+          return { multiplier, notes };
+        }
+      },
+      {
+        id: "armand_lite",
+        name: "Armand Lite - Fine Dining Critic",
+        stage: "Mid-Tier Restaurant",
+        target: 290,
+        description: "Likes technique and fancy plating. Punishes one-ingredient courses.",
+        modifier(result) {
+          let multiplier = 1;
+          const notes = [];
+          if (result.techniques.length >= 2) { multiplier *= 1.3; notes.push("Armand likes technique stacking: x1.3"); }
+          if (result.ingredients.length === 1) { multiplier *= 0.85; notes.push("Armand dislikes one-ingredient courses: x0.85"); }
+          if (result.tags.includes("fancy")) { multiplier *= 1.2; notes.push("Armand likes fancy plating: x1.2"); }
+          return { multiplier, notes };
+        }
+      },
+      {
+        id: "chef_maddux",
+        name: "Chef Maddux - Final Boss",
+        stage: "Michelin Star Trial",
+        target: 390,
+        description: "A loud TV chef type. Wants complexity, seasoning, and no nonsense.",
+        modifier(result) {
+          let multiplier = 1;
+          const notes = [];
+          if (result.ingredients.length >= 3) { multiplier *= 1.25; notes.push("Maddux respects complexity: x1.25"); }
+          if (result.tags.includes("seasoned")) { multiplier *= 1.2; notes.push("Maddux says it is actually seasoned: x1.2"); }
+          if (result.tags.includes("sweet") && result.tags.includes("meat")) { multiplier *= 0.75; notes.push("Maddux screams about meat dessert energy: x0.75"); }
+          if (result.techniques.length === 0) { multiplier *= 0.8; notes.push("Maddux calls Basic Prep lazy: x0.8"); }
+          return { multiplier, notes };
+        }
+      }
+    ];
+
+    const STARTING_DECK_IDS = [
+      "chicken", "chicken", "tomato", "tomato", "garlic", "garlic", "butter", "onion", "fry", "grill", "chop", "lettuce", "cheese", "season", "sugar", "chocolate", "berries", "cream", "herbs", "whip", "lemon"
+    ];
+
+    let deck = [];
+    let discard = [];
+    let hand = [];
+    let dish = [];
+    let hold = [];
+    let levelIndex = 0;
+    let courseIndex = 0;
+    let mealScore = 0;
+    let courseScores = [null, null, null];
+    let currentPreviewScore = 0;
+    let roundOver = false;
+    let mulligansLeft = 2;
+    let rerollsLeft = 2;
+    let bonusDrawsLeft = 1;
+
+    const handEl = document.getElementById("hand");
+    const dishEl = document.getElementById("dish");
+    const holdEl = document.getElementById("hold");
+    const scoreEl = document.getElementById("score");
+    const targetEl = document.getElementById("target");
+    const previewScoreEl = document.getElementById("previewScore");
+    const courseHintEl = document.getElementById("courseHint");
+    const levelEl = document.getElementById("level");
+    const courseIndexEl = document.getElementById("courseIndex");
+    const courseNameEl = document.getElementById("courseName");
+    const deckCountEl = document.getElementById("deckCount");
+    const discardCountEl = document.getElementById("discardCount");
+    const playedCountEl = document.getElementById("playedCount");
+    const holdCountEl = document.getElementById("holdCount");
+    const mulliganCountEl = document.getElementById("mulliganCount");
+    const rerollCountEl = document.getElementById("rerollCount");
+    const bonusDrawCountEl = document.getElementById("bonusDrawCount");
+    const criticNameEl = document.getElementById("criticName");
+    const criticDescriptionEl = document.getElementById("criticDescription");
+    const logEl = document.getElementById("log");
+    const rewardScreenEl = document.getElementById("rewardScreen");
+    const rewardsEl = document.getElementById("rewards");
+    const gameOverEl = document.getElementById("gameOver");
+    const gameOverTextEl = document.getElementById("gameOverText");
+    const mealTrackEl = document.getElementById("mealTrack");
+
+    document.getElementById("scoreButton").addEventListener("click", serveCourse);
+    document.getElementById("mulliganButton").addEventListener("click", startOverHand);
+    document.getElementById("rerollButton").addEventListener("click", reworkIngredients);
+    document.getElementById("bonusDrawButton").addEventListener("click", pantryPull);
+    document.getElementById("newRunButton").addEventListener("click", startNewRun);
+
+    function cardById(id) {
+      const base = CARD_POOL.find(card => card.id === id);
+      return { ...base, instanceId: crypto.randomUUID() };
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startNewRun() {
+      deck = shuffle(STARTING_DECK_IDS.map(cardById));
+      discard = [];
+      hand = [];
+      dish = [];
+      hold = [];
+      levelIndex = 0;
+      courseIndex = 0;
+      mealScore = 0;
+      courseScores = [null, null, null];
+      currentPreviewScore = 0;
+      roundOver = false;
+      mulligansLeft = 2;
+      rerollsLeft = 2;
+      bonusDrawsLeft = 1;
+      rewardScreenEl.classList.remove("active");
+      gameOverEl.classList.remove("active");
+      logEl.innerHTML = "";
+      log("New run started. Use the Hold Shelf to plan your courses.");
+      startCriticRound();
+    }
+
+    function startCriticRound() {
+      courseIndex = 0;
+      mealScore = 0;
+      courseScores = [null, null, null];
+      currentPreviewScore = 0;
+      roundOver = false;
+      mulligansLeft = 2;
+      rerollsLeft = 2;
+      bonusDrawsLeft = 1;
+      hold = [];
+      rewardScreenEl.classList.remove("active");
+      gameOverEl.classList.remove("active");
+      log(`--- Level ${levelIndex + 1}: ${CRITICS[levelIndex].stage} ---`);
+      startCourse();
+    }
+
+    function startCourse() {
+      hand = [];
+      dish = [];
+      currentPreviewScore = 0;
+      roundOver = false;
+      hand.push(...hold);
+      hold = [];
+      drawUntilHandSize();
+      log(`Starting ${COURSES[courseIndex]}. Held cards returned first, then drew up to ${HAND_SIZE}.`);
+      render();
+    }
+
+    function drawUntilHandSize() {
+      while (hand.length < HAND_SIZE) {
+        const card = drawOneCard();
+        if (!card) break;
+        hand.push(card);
+      }
+    }
+
+    function drawOneCard() {
+      if (deck.length === 0) {
+        if (discard.length === 0) return null;
+        deck = shuffle(discard);
+        discard = [];
+        log("Deck empty. Shuffling discard into deck.");
+      }
+      return deck.pop();
+    }
+
+    function drawCards(count) {
+      for (let i = 0; i < count; i++) {
+        const card = drawOneCard();
+        if (!card) break;
+        hand.push(card);
+      }
+    }
+
+    function playCard(instanceId) {
+      if (roundOver) return;
+      if (dish.length >= MAX_CARDS_PER_COURSE) {
+        log(`You can only play ${MAX_CARDS_PER_COURSE} cards per course.`);
+        return;
+      }
+      const index = hand.findIndex(card => card.instanceId === instanceId);
+      if (index === -1) return;
+      dish.push(hand.splice(index, 1)[0]);
+      updatePreview();
+      render();
+    }
+
+    function returnCard(instanceId) {
+      if (roundOver) return;
+      const index = dish.findIndex(card => card.instanceId === instanceId);
+      if (index === -1) return;
+      hand.push(dish.splice(index, 1)[0]);
+      updatePreview();
+      render();
+    }
+
+    function holdCard(instanceId) {
+      if (roundOver) return;
+      if (hold.length >= HOLD_LIMIT) {
+        log(`Hold Shelf is full. You can hold ${HOLD_LIMIT} cards.`);
+        return;
+      }
+      const index = hand.findIndex(card => card.instanceId === instanceId);
+      if (index === -1) return;
+      hold.push(hand.splice(index, 1)[0]);
+      render();
+    }
+
+    function unholdCard(instanceId) {
+      if (roundOver) return;
+      const index = hold.findIndex(card => card.instanceId === instanceId);
+      if (index === -1) return;
+      hand.push(hold.splice(index, 1)[0]);
+      render();
+    }
+
+    function updatePreview() {
+      if (dish.length === 0) {
+        currentPreviewScore = 0;
+        return;
+      }
+      currentPreviewScore = calculateScore(dish, CRITICS[levelIndex], false, courseIndex).finalScore;
+    }
+
+    function startOverHand() {
+      if (roundOver || mulligansLeft <= 0) return;
+      discard.push(...hand, ...dish);
+      hand = [];
+      dish = [];
+      currentPreviewScore = 0;
+      mulligansLeft--;
+      hand.push(...hold);
+      hold = [];
+      drawUntilHandSize();
+      log(`Start Over used. Held cards stayed safe, then you redrew up to ${HAND_SIZE}.`);
+      render();
+    }
+
+    function reworkIngredients() {
+      if (roundOver || rerollsLeft <= 0) return;
+      if (dish.length === 0) {
+        log("Play 1 or 2 weak cards into the course first, then use Rework Ingredients to replace them.");
+        return;
+      }
+      const count = Math.min(2, dish.length);
+      const removed = dish.splice(dish.length - count, count);
+      discard.push(...removed);
+      drawCards(count);
+      rerollsLeft--;
+      updatePreview();
+      log(`Rework Ingredients used. Replaced ${count} card(s) from your course.`);
+      render();
+    }
+
+    function pantryPull() {
+      if (roundOver || bonusDrawsLeft <= 0) return;
+      bonusDrawsLeft--;
+      drawCards(2);
+      log("Pantry Pull used. Drew 2 extra cards.");
+      render();
+    }
+
+    function serveCourse() {
+      if (roundOver) return;
+      if (dish.length === 0) {
+        log("You need to play at least one card before serving.");
+        return;
+      }
+      if (courseIndex === COURSES.length - 1 && hold.length > 0) {
+        log("This is dessert, so held cards will be discarded after service.");
+      }
+
+      const critic = CRITICS[levelIndex];
+      const result = calculateScore(dish, critic, true, courseIndex);
+      mealScore += result.finalScore;
+      courseScores[courseIndex] = result.finalScore;
+      roundOver = true;
+
+      log(`<strong>${COURSES[courseIndex]} Score: ${result.finalScore}</strong>`);
+      log(result.notes.join("<br>"));
+      log(`<strong>Meal total: ${mealScore} / ${critic.target}</strong>`);
+
+      discard.push(...hand, ...dish);
+      hand = [];
+      dish = [];
+      currentPreviewScore = 0;
+
+      if (courseIndex < COURSES.length - 1) {
+        courseIndex++;
+        startCourse();
+      } else {
+        discard.push(...hold);
+        hold = [];
+        finishCriticRound();
+      }
+
+      render();
+    }
+
+    function finishCriticRound() {
+      const critic = CRITICS[levelIndex];
+      if (mealScore >= critic.target) {
+        log(`Success. ${critic.name} was impressed by your meal.`);
+        if (levelIndex >= CRITICS.length - 1) {
+          gameOverTextEl.innerHTML = `You beat the prototype run. Final meal score: <strong>${mealScore}</strong>.`;
+          gameOverEl.querySelector("h2").textContent = "You Won the Service 🏆";
+          gameOverEl.classList.add("active");
+        } else {
+          showRewards();
+        }
+      } else {
+        gameOverTextEl.innerHTML = `Your 3-course meal scored <strong>${mealScore}</strong>, but ${critic.name} needed <strong>${critic.target}</strong>.`;
+        gameOverEl.querySelector("h2").textContent = "Service Failed 💀";
+        gameOverEl.classList.add("active");
+      }
+    }
+
+    function calculateScore(cards, critic, includeNotes, activeCourseIndex) {
+      const notes = [];
+      const ingredients = cards.filter(card => card.type === "ingredient");
+      const techniques = cards.filter(card => card.type === "technique");
+      const modifiers = cards.filter(card => card.type === "modifier");
+      let tags = [];
+      let base = 0;
+      let flatBonus = 0;
+      let multiplier = 1;
+
+      for (const ingredient of ingredients) {
+        base += ingredient.baseScore;
+        tags.push(...ingredient.tags);
+      }
+      if (includeNotes) notes.push(`Ingredient base score: ${base}`);
+
+      if (techniques.some(card => card.id === "season")) {
+        const bonus = ingredients.length;
+        base += bonus;
+        tags.push("seasoned");
+        if (includeNotes) notes.push(`Season: +${bonus} base score and adds seasoned tag.`);
+      }
+
+      for (const technique of techniques) {
+        tags.push(...technique.tags);
+        if (technique.id === "grill") {
+          if (tags.includes("meat")) {
+            multiplier *= 1.3;
+            if (includeNotes) notes.push("Grill with meat: x1.3");
+          } else if (includeNotes) notes.push("Grill: no meat, no multiplier.");
+        }
+        if (technique.id === "fry") {
+          flatBonus += 10;
+          if (includeNotes) notes.push("Fry: +10 flat score and adds fried tag.");
+        }
+        if (technique.id === "plate") {
+          multiplier *= 1.5;
+          if (includeNotes) notes.push("Plate: x1.5 and adds fancy tag.");
+        }
+        if (technique.id === "sous_vide") {
+          if (ingredients.length >= 2) {
+            multiplier *= 2;
+            if (includeNotes) notes.push("Sous Vide with 2+ ingredients: x2");
+          } else if (includeNotes) notes.push("Sous Vide wasted: needs 2+ ingredients.");
+        }
+        if (technique.id === "chop") {
+          const bonus = ingredients.length * 5;
+          flatBonus += bonus;
+          if (includeNotes) notes.push(`Chop: +${bonus} flat score.`);
+        }
+        if (technique.id === "whip") {
+          if (tags.includes("sweet")) {
+            multiplier *= 1.5;
+            if (includeNotes) notes.push("Whip with sweet: x1.5");
+          } else if (includeNotes) notes.push("Whip: no sweet element, no multiplier.");
+        }
+      }
+
+      if (techniques.length === 0) {
+        const prepBonus = ingredients.length * 5;
+        flatBonus += prepBonus;
+        if (includeNotes) notes.push(`Basic Prep: no technique played, +${prepBonus} flat score.`);
+      }
+
+      if (modifiers.some(card => card.id === "street_style")) {
+        tags.push("comfort");
+        if (tags.includes("fried") || tags.includes("comfort")) {
+          multiplier *= 1.5;
+          if (includeNotes) notes.push("Street Style: x1.5 because fried or comfort is present.");
+        }
+        tags = tags.filter(tag => tag !== "fancy");
+        if (includeNotes) notes.push("Street Style removes fancy tag.");
+      }
+
+      if (modifiers.some(card => card.id === "truffle_oil")) {
+        tags.push("luxury");
+        if (tags.includes("fancy")) {
+          multiplier *= 2;
+          if (includeNotes) notes.push("Truffle Oil with fancy: x2");
+        } else {
+          multiplier *= 0.8;
+          if (includeNotes) notes.push("Truffle Oil without fancy: x0.8");
+        }
+      }
+
+      const tagMultiplier = getTagMultiplier(tags, includeNotes ? notes : null);
+      multiplier *= tagMultiplier;
+
+      const courseResult = getCourseModifier(activeCourseIndex, tags, ingredients);
+      multiplier *= courseResult.multiplier;
+      flatBonus += courseResult.flatBonus;
+      if (includeNotes) notes.push(...courseResult.notes);
+
+      const subtotal = Math.round((base + flatBonus) * multiplier);
+      if (includeNotes) notes.push(`Subtotal before critic: (${base} base + ${flatBonus} flat) x ${multiplier.toFixed(2)} = ${subtotal}`);
+
+      const criticResult = critic.modifier({ tags, ingredients, techniques, modifiers });
+      if (includeNotes) {
+        if (criticResult.notes.length > 0) notes.push(...criticResult.notes);
+        else notes.push(`${critic.name} gives no special modifier.`);
+      }
+
+      const finalScore = Math.round(subtotal * criticResult.multiplier);
+      return { finalScore, tags, ingredients, techniques, modifiers, notes };
+    }
+
+    function getCourseModifier(activeCourseIndex, tags, ingredients) {
+      const course = COURSES[activeCourseIndex];
+      let multiplier = 1;
+      let flatBonus = 0;
+      const notes = [];
+
+      if (course === "Appetizer") {
+        if (tags.includes("fresh") || tags.includes("light")) {
+          multiplier *= 1.35;
+          notes.push("Appetizer bonus: fresh or light course x1.35");
+        }
+        if (tags.includes("meat") && tags.includes("rich")) {
+          multiplier *= 0.9;
+          notes.push("Appetizer penalty: too heavy x0.9");
+        }
+      }
+
+      if (course === "Main") {
+        if (tags.includes("meat") || tags.includes("savory")) {
+          multiplier *= 1.35;
+          notes.push("Main course bonus: meat or savory x1.35");
+        }
+        if (ingredients.length >= 3) {
+          flatBonus += 10;
+          notes.push("Main course bonus: substantial dish +10");
+        }
+      }
+
+      if (course === "Dessert") {
+        if (tags.includes("sweet")) {
+          multiplier *= 1.6;
+          notes.push("Dessert bonus: sweet course x1.6");
+        } else {
+          multiplier *= 0.7;
+          notes.push("Dessert penalty: no sweet element x0.7");
+        }
+        if (tags.includes("meat")) {
+          multiplier *= 0.8;
+          notes.push("Dessert penalty: meat dessert x0.8");
+        }
+      }
+
+      return { multiplier, flatBonus, notes };
+    }
+
+    function getTagMultiplier(tags, notes) {
+      const ignoredTags = ["meat", "fried", "grilled", "fancy", "prepared", "seasoned", "precise", "luxury", "airy"];
+      const counts = {};
+      for (const tag of tags) {
+        if (ignoredTags.includes(tag)) continue;
+        counts[tag] = (counts[tag] || 0) + 1;
+      }
+      let bestTag = null;
+      let bestCount = 0;
+      for (const [tag, count] of Object.entries(counts)) {
+        if (count > bestCount) {
+          bestTag = tag;
+          bestCount = count;
+        }
+      }
+      if (bestCount >= 3) {
+        if (notes) notes.push(`Tag combo: ${bestCount}x ${bestTag} = x2`);
+        return 2;
+      }
+      if (bestCount === 2) {
+        if (notes) notes.push(`Tag combo: 2x ${bestTag} = x1.5`);
+        return 1.5;
+      }
+      if (notes) notes.push("No tag combo multiplier.");
+      return 1;
+    }
+
+    function showRewards() {
+      rewardsEl.innerHTML = "";
+      const rewardOptions = getRandomRewards(3);
+      for (const card of rewardOptions) {
+        const cardEl = createCardElement(card, "reward");
+        cardEl.onclick = () => chooseReward(card.id);
+        rewardsEl.appendChild(cardEl);
+      }
+      rewardScreenEl.classList.add("active");
+    }
+
+    function getRandomRewards(count) {
+      const possibleRewards = CARD_POOL.filter(card => !["chicken", "tomato", "garlic"].includes(card.id));
+      return shuffle([...possibleRewards]).slice(0, count);
+    }
+
+    function chooseReward(cardId) {
+      discard.push(cardById(cardId));
+      log(`Added ${CARD_POOL.find(card => card.id === cardId).name} to your deck.`);
+      levelIndex++;
+      startCriticRound();
+    }
+
+    function createCardElement(card, zone) {
+      const div = document.createElement("div");
+      div.className = `card ${card.type} ${zone === "hold" ? "held" : ""}`;
+
+      let actions = "";
+      if (zone === "hand") {
+        actions = `
+          <div class="card-actions">
+            <button class="tiny-btn" onclick="event.stopPropagation(); playCard('${card.instanceId}')">Play</button>
+            <button class="tiny-btn" onclick="event.stopPropagation(); holdCard('${card.instanceId}')">Hold</button>
+          </div>
+        `;
+      }
+      if (zone === "dish") {
+        actions = `
+          <div class="card-actions">
+            <button class="tiny-btn" onclick="event.stopPropagation(); returnCard('${card.instanceId}')">Return to Hand</button>
+          </div>
+        `;
+      }
+      if (zone === "hold") {
+        actions = `
+          <div class="card-actions">
+            <button class="tiny-btn" onclick="event.stopPropagation(); unholdCard('${card.instanceId}')">Return to Hand</button>
+          </div>
+        `;
+      }
+
+      div.innerHTML = `
+        <div class="card-type">${card.type}</div>
+        <div class="card-title">${card.name}</div>
+        <div class="card-text">${card.text}</div>
+        <div class="tags">${(card.tags || []).map(tag => `<span class="tag">${tag}</span>`).join("")}</div>
+        ${actions}
+      `;
+      return div;
+    }
+
+    function getCourseHint() {
+      const course = COURSES[courseIndex];
+      if (course === "Appetizer") return "Fresh/light good. Heavy meat + rich is weaker.";
+      if (course === "Main") return "Meat/savory good. 3+ ingredients gives +10.";
+      if (course === "Dessert") return "Sweet is strongly rewarded. Meat is penalized.";
+      return "-";
+    }
+
+    function renderMealTrack() {
+      mealTrackEl.innerHTML = COURSES.map((course, index) => {
+        const score = courseScores[index] === null ? "—" : courseScores[index];
+        const className = index === courseIndex ? "course-box active" : courseScores[index] !== null ? "course-box done" : "course-box";
+        return `<div class="${className}"><strong>${course}</strong><br><span class="small">Score: ${score}</span></div>`;
+      }).join("");
+    }
+
+    function render() {
+      const critic = CRITICS[levelIndex];
+      criticNameEl.textContent = critic.name;
+      criticDescriptionEl.innerHTML = `<strong>${critic.stage}</strong><br>${critic.description}`;
+      courseNameEl.textContent = COURSES[courseIndex] || "Finished";
+      courseHintEl.textContent = getCourseHint();
+      scoreEl.textContent = mealScore;
+      targetEl.textContent = critic.target;
+      previewScoreEl.textContent = currentPreviewScore;
+      levelEl.textContent = levelIndex + 1;
+      courseIndexEl.textContent = Math.min(courseIndex + 1, 3);
+      deckCountEl.textContent = deck.length;
+      discardCountEl.textContent = discard.length;
+      playedCountEl.textContent = dish.length;
+      holdCountEl.textContent = hold.length;
+      mulliganCountEl.textContent = mulligansLeft;
+      rerollCountEl.textContent = rerollsLeft;
+      bonusDrawCountEl.textContent = bonusDrawsLeft;
+
+      document.getElementById("mulliganButton").disabled = roundOver || mulligansLeft <= 0;
+      document.getElementById("rerollButton").disabled = roundOver || rerollsLeft <= 0;
+      document.getElementById("bonusDrawButton").disabled = roundOver || bonusDrawsLeft <= 0;
+
+      handEl.innerHTML = "";
+      dishEl.innerHTML = "";
+      holdEl.innerHTML = "";
+
+      for (const card of hand) handEl.appendChild(createCardElement(card, "hand"));
+      for (const card of dish) dishEl.appendChild(createCardElement(card, "dish"));
+      for (const card of hold) holdEl.appendChild(createCardElement(card, "hold"));
+
+      renderMealTrack();
+    }
+
+    function log(message) {
+      logEl.innerHTML = `<div>${message}</div>` + logEl.innerHTML;
+    }
+
+    startNewRun();
+  </script>
+</body>
+</html>
